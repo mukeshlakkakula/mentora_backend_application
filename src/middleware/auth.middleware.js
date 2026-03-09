@@ -19,27 +19,34 @@ export const protect = async (req, res, next) => {
     }
 
     if (!token) {
+      logger.debug('No token found in request');
       return next(ApiError.unauthorized('You are not logged in. Please log in to access this resource.'));
     }
 
     try {
       // 3. Verify token
       const decoded = jwt.verify(token, JWT_SECRET);
+      logger.debug('Token decoded:', { userId: decoded.id, role: decoded.role });
 
       // 4. Check if user still exists
       const user = await userRepository.findById(decoded.id);
       
       if (!user) {
+        logger.debug(`User not found for ID: ${decoded.id}`);
         return next(ApiError.unauthorized('The user belonging to this token no longer exists.'));
       }
 
+      logger.debug(`User found: ${user.email}, Role: ${user.role}`);
+
       // 5. Check if user is active
       if (!user.isActive) {
+        logger.debug(`User account deactivated: ${user.email}`);
         return next(ApiError.unauthorized('Your account has been deactivated. Please contact support.'));
       }
 
       // 6. Check if password was changed after token was issued
-      if (user.changedPasswordAfter(decoded.iat)) {
+      if (user.changedPasswordAfter && user.changedPasswordAfter(decoded.iat)) {
+        logger.debug(`Password changed after token issued for: ${user.email}`);
         return next(ApiError.unauthorized('User recently changed password. Please log in again.'));
       }
 
@@ -48,12 +55,15 @@ export const protect = async (req, res, next) => {
       req.userId = user._id;
       req.userRole = user.role;
 
+      logger.debug(`User authenticated: ${user.email} with role: ${user.role}`);
       next();
     } catch (error) {
       if (error.name === 'JsonWebTokenError') {
+        logger.debug('JWT Error:', error.message);
         return next(ApiError.unauthorized('Invalid token. Please log in again.'));
       }
       if (error.name === 'TokenExpiredError') {
+        logger.debug('Token expired');
         return next(ApiError.unauthorized('Your token has expired. Please log in again.'));
       }
       throw error;
@@ -64,17 +74,24 @@ export const protect = async (req, res, next) => {
   }
 };
 
-// Role-based access control
+// Role-based access control - FIXED with better error messages
 export const authorize = (...roles) => {
   return (req, res, next) => {
     if (!req.user) {
+      logger.debug('Authorize failed: No user in request');
       return next(ApiError.unauthorized('You are not logged in.'));
     }
 
+    logger.debug(`Checking authorization: User role=${req.user.role}, Required roles=${roles}`);
+
     if (!roles.includes(req.user.role)) {
-      return next(ApiError.forbidden('You do not have permission to perform this action.'));
+      logger.debug(`Authorization failed: User role ${req.user.role} not in ${roles}`);
+      return next(ApiError.forbidden(
+        `This endpoint requires ${roles.join(' or ')} privileges. Your role is ${req.user.role}.`
+      ));
     }
 
+    logger.debug(`Authorization successful for role: ${req.user.role}`);
     next();
   };
 };
