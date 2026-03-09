@@ -24,7 +24,8 @@ import {
 
 // Import routes
 import authRoutes from "./modules/auth/auth.routes.js";
-
+import studentRoutes from './modules/students/student.routes.js'; // NEW
+import lessonRoutes from './modules/lessons/lesson.routes.js'; // NEW
 const app = express();
 
 // 🛡️ Security middleware
@@ -76,6 +77,8 @@ app.get("/health", (req, res) => {
 });
 
 // 📚 API Routes
+app.use('/api/students', studentRoutes); // NEW
+app.use('/api/lessons', lessonRoutes); // NEW
 // 📚 API Routes - Pass sanitized data to routes
 app.use(
   "/api/auth",

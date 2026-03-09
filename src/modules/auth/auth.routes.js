@@ -81,4 +81,6 @@ router.patch(
   authController.updateProfile,
 );
 
+router.get("/debug", protect, authController.debug);
+
 export default router;
