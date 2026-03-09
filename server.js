@@ -3,7 +3,7 @@ import app from './src/app.js';
 import connectDB from './src/config/database.js';
 import logger from './src/utils/logger.js';
 import { PORT, NODE_ENV } from './src/config/environment.js';
-
+import './src/jobs/reminder.jobs.js'; // Import cron jobs
 // Handle uncaught exceptions
 process.on('uncaughtException', (err) => {
   logger.error('UNCAUGHT EXCEPTION! 💥 Shutting down...');
