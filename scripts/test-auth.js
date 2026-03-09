@@ -11,7 +11,7 @@ const testAuth = async () => {
   try {
     // Connect to database
     await connectDB();
-    
+
     // Clean up existing test users
     await User.deleteMany({ email: /test.*@example.com/ });
     console.log('✅ Cleaned up existing test users\n');
@@ -75,7 +75,7 @@ const testAuth = async () => {
 
     // Test 6: Refresh Token
     console.log('📝 Test 6: Token Refresh');
-    const refreshResult = await authService.refreshToken(signupResult.tokens.refreshToken);
+    const refreshResult = await authService.refreshToken(loginResult.tokens.refreshToken);
     console.log('✅ Token refresh successful');
     console.log(`   - New Access Token: ${refreshResult.accessToken.substring(0, 20)}...`);
     console.log('');
@@ -107,7 +107,7 @@ const testAuth = async () => {
     console.log('📝 Test 10: Password Reset Flow');
     const forgotResult = await authService.forgotPassword('test.parent@example.com');
     console.log('✅ Forgot password request processed');
-    
+
     if (forgotResult.resetToken) {
       const resetResult = await authService.resetPassword(forgotResult.resetToken, 'resetpass789');
       console.log('✅ Password reset successful');

@@ -304,6 +304,53 @@ class AuthController {
     
     res.clearCookie("token", cookieOptions);
   };
+
+  // Add this method to AuthController class
+
+/**
+ * GET /auth/debug
+ * Debug endpoint to check user role and token (REMOVE IN PRODUCTION)
+ */
+async debug(req, res, next) {
+  try {
+    // This should only be available in development
+    if (process.env.NODE_ENV === 'production') {
+      return res.status(404).json({ message: 'Not found' });
+    }
+
+    const token = req.headers.authorization?.split(' ')[1];
+    let decoded = null;
+    
+    if (token) {
+      try {
+        decoded = jwt.verify(token, JWT_SECRET);
+      } catch (e) {
+        // Token invalid
+      }
+    }
+
+    res.json({
+      authenticated: !!req.user,
+      user: req.user ? {
+        id: req.user._id,
+        email: req.user.email,
+        role: req.user.role,
+        name: req.user.profile?.name
+      } : null,
+      token: token ? {
+        present: true,
+        decoded: decoded
+      } : {
+        present: false
+      },
+      headers: {
+        authorization: req.headers.authorization ? 'Present' : 'Missing'
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+}
 }
 
 export default new AuthController();
