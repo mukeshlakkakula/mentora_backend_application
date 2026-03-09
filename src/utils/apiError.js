@@ -42,6 +42,10 @@ class ApiError extends Error {
   static internal(message = 'Internal server error') {
     return new ApiError(500, message, false);
   }
+
+  static badGateway(message = 'Bad gateway') {
+    return new ApiError(502, message, false);
+  }
 }
 
 export default ApiError;

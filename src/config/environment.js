@@ -51,11 +51,42 @@ export const RATE_LIMIT_MAX_REQUESTS = parseInt(
   10,
 );
 
-// LLM API Keys (optional for now)
-export const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-export const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
+// LLM Configuration - GEMINI (NEW)
+export const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+export const GEMINI_MAX_TOKENS = parseInt(
+  process.env.GEMINI_MAX_TOKENS || "1000",
+  10,
+);
+export const GEMINI_TEMPERATURE = parseFloat(
+  process.env.GEMINI_TEMPERATURE || "0.3",
+);
 
+// LLM Rate Limiting (NEW)
+export const LLM_RATE_LIMIT_WINDOW_MS = parseInt(
+  process.env.LLM_RATE_LIMIT_WINDOW_MS || "60000",
+  10,
+);
+export const LLM_RATE_LIMIT_MAX_REQUESTS = parseInt(
+  process.env.LLM_RATE_LIMIT_MAX_REQUESTS || "20",
+  10,
+);
+
+// Text Validation (NEW)
+export const LLM_MIN_TEXT_LENGTH = parseInt(
+  process.env.LLM_MIN_TEXT_LENGTH || "50",
+  10,
+);
+export const LLM_MAX_TEXT_LENGTH = parseInt(
+  process.env.LLM_MAX_TEXT_LENGTH || "10000",
+  10,
+);
 // Validate environment
 export const isDevelopment = NODE_ENV === "development";
 export const isProduction = NODE_ENV === "production";
 export const isTest = NODE_ENV === "test";
+// Validate Gemini API key in production
+if (isProduction && !GEMINI_API_KEY) {
+  console.error("❌ GEMINI_API_KEY is required in production");
+  process.exit(1);
+}
