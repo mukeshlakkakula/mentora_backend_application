@@ -12,7 +12,10 @@ const validate = (schema, property = 'body') => {
       return next();
     }
 
-    const { error, value } = schema.validate(req[property], {
+    // Get the data to validate
+    const dataToValidate = req[property];
+
+    const { error, value } = schema.validate(dataToValidate, {
       abortEarly: false,
       stripUnknown: true,
       allowUnknown: true
@@ -26,8 +29,19 @@ const validate = (schema, property = 'body') => {
       return next(ApiError.badRequest(errorMessage));
     }
 
-    // Replace request property with validated value
-    req[property] = value;
+    // Instead of trying to set a read-only property,
+    // we need to handle different property types differently
+    if (property === 'body') {
+      // Body can be reassigned
+      req.body = value;
+    } else if (property === 'params') {
+      // Params is read-only, so we need to attach validated params elsewhere
+      req.validatedParams = value;
+    } else if (property === 'query') {
+      // Query is read-only, so we attach validated query elsewhere
+      req.validatedQuery = value;
+    }
+
     next();
   };
 };
