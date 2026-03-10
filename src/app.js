@@ -14,8 +14,7 @@ import "./modules/lessons/lesson.model.js"; // Add this
 
 import {
   apiLimiter,
-  authLimiter,
-  llmLimiter,
+  
 } from "./middleware/rateLimiter.middleware.js";
 import errorHandler from "./middleware/error.middleware.js";
 import sanitizeMiddleware from "./middleware/sanitize.middleware.js";

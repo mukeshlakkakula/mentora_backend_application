@@ -47,7 +47,7 @@ const errorHandler = (err, req, res, next) => {
     success: false,
     message: error.message || 'Internal server error',
     error: isDevelopment ? error : undefined,
-    stack: isDevelopment ? error.stack : undefined,
+    // stack: isDevelopment ? error.stack : undefined,
     timestamp: new Date().toISOString(),
     path: req.originalUrl
   });

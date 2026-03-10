@@ -36,23 +36,28 @@ const authLimiter = rateLimit({
 });
 
 // LLM API rate limiter (stricter - for cost control) - UPDATED
-const llmLimiter = rateLimit({
-  windowMs: LLM_RATE_LIMIT_WINDOW_MS, // 1 minute default
-  max:
-    process.env.NODE_ENV === "development" ? 1000 : LLM_RATE_LIMIT_MAX_REQUESTS, // Higher limit in development, stricter in production
-  message: "LLM API rate limit exceeded. Please try again later.",
-  standardHeaders: true,
-  handler: (req, res, next, options) => {
-    // Log rate limit hits for monitoring
-    console.warn(`Rate limit hit for IP: ${req.ip}`);
-    next(ApiError.tooManyRequests(options.message));
-  },
-  // Skip rate limiting for trusted IPs or in development
-  // Skip rate limiting in development
-  skip: (req) => {
-    return process.env.NODE_ENV === "development"; // Skip entirely in dev
-  },
-});
+// const llmLimiter = rateLimit({
+//   windowMs: LLM_RATE_LIMIT_WINDOW_MS, // 1 minute default
+//   max:
+//     process.env.NODE_ENV === "development" ? 1000 : LLM_RATE_LIMIT_MAX_REQUESTS, // Higher limit in development, stricter in production
+//   message: "LLM API rate limit exceeded. Please try again later.",
+//   standardHeaders: true,
+//   handler: (req, res, next, options) => {
+//     // Log rate limit hits for monitoring
+//     console.warn(`Rate limit hit for IP: ${req.ip}`);
+//     next(ApiError.tooManyRequests(options.message));
+//   },
+//   // Skip rate limiting for trusted IPs or in development
+//   // Skip rate limiting in development
+//   skip: (req) => {
+//     return process.env.NODE_ENV === "development"; // Skip entirely in dev
+//   },
+// });
+
+const llmLimiter = (req, res, next) => {
+  // This middleware does nothing - passes through
+  next();
+};
 
 // Even stricter limiter for anonymous users (if needed)
 const anonymousLlmLimiter = rateLimit({
