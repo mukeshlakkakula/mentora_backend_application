@@ -12,7 +12,10 @@ import "./modules/lessons/lesson.model.js"; // Add this
 // import mongoSanitize from 'express-mongo-sanitize'; // Comment out for now
 // import xss from 'xss-clean';
 
-import { apiLimiter } from "./middleware/rateLimiter.middleware.js";
+import {
+  apiLimiter,
+  
+} from "./middleware/rateLimiter.middleware.js";
 import errorHandler from "./middleware/error.middleware.js";
 import sanitizeMiddleware from "./middleware/sanitize.middleware.js";
 import logger from "./utils/logger.js";
@@ -24,7 +27,11 @@ import {
 
 // Import routes
 import authRoutes from "./modules/auth/auth.routes.js";
-
+import studentRoutes from "./modules/students/student.routes.js"; // NEW
+import lessonRoutes from "./modules/lessons/lesson.routes.js"; // NEW
+import sessionRoutes from "./modules/sessions/session.routes.js"; // NEW
+import bookingRoutes from "./modules/bookings/booking.routes.js"; // NEW
+import llmRoutes from "./modules/llm/llm.routes.js"; // NEW
 const app = express();
 
 // 🛡️ Security middleware
@@ -76,6 +83,11 @@ app.get("/health", (req, res) => {
 });
 
 // 📚 API Routes
+app.use("/api/students", studentRoutes); // NEW
+app.use("/api/lessons", lessonRoutes); // NEW
+app.use("/api/sessions", sessionRoutes); // NEW
+app.use("/api/bookings", bookingRoutes); // NEW
+app.use("/api/llm", llmRoutes); // NEW - LLM endpoints
 // 📚 API Routes - Pass sanitized data to routes
 app.use(
   "/api/auth",

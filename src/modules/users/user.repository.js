@@ -24,18 +24,23 @@ class UserRepository {
    * Find user by email (with password for authentication)
    */
   async findByEmailWithPassword(email) {
-    const user = await User.findOne({ email }).select("+password");
+    const normalizedEmail = email ? email.trim().toLowerCase() : "";
+    const user = await User.findOne({ email: normalizedEmail }).select("+password");
     return user;
   }
 
   /**
    * Find user by ID
    */
-  async findById(id, includePassword = false) {
+  async findById(id, includePassword = false, includeRefreshToken = false) {
     let query = User.findById(id);
 
     if (includePassword) {
       query = query.select("+password");
+    }
+
+    if (includeRefreshToken) {
+      query = query.select("+refreshToken");
     }
 
     // Only populate if models exist (check if they're registered)
@@ -72,7 +77,8 @@ class UserRepository {
    * Find user by email
    */
   async findByEmail(email) {
-    const user = await User.findOne({ email });
+    const normalizedEmail = email ? email.trim().toLowerCase() : "";
+    const user = await User.findOne({ email: normalizedEmail });
     return user;
   }
 
@@ -198,10 +204,22 @@ class UserRepository {
   }
 
   /**
+   * Find user by password reset token
+   */
+  async findByResetToken(hashedToken) {
+    const user = await User.findOne({
+      passwordResetToken: hashedToken,
+      passwordResetExpires: { $gt: Date.now() },
+    });
+    return user;
+  }
+
+  /**
    * Check if user exists
    */
   async exists(email) {
-    const count = await User.countDocuments({ email });
+    const normalizedEmail = email ? email.trim().toLowerCase() : "";
+    const count = await User.countDocuments({ email: normalizedEmail });
     return count > 0;
   }
 
